@@ -166,12 +166,13 @@ The `gfx1201` build selects R9700-measured ROCmFP4 FAST decode geometry. It does
 not change the `gfx1200` or Strix Halo launch defaults. Validate the resulting
 binary and your model before making an end-to-end performance claim.
 
-It also selects R9700-measured batch-one Q8 geometry. Upstream `Q8_0` uses one
-wave for ordinary rows and eight for output matrices with at least 65,536 rows.
-`Q8_0_ROCMFPX` uses VDR8 and eight waves except for wide reductions
-(`K >= 16384`), which use one. These policies apply only to `gfx1201`; define
-`GGML_Q8_0_RDNA4_NWARPS` or `GGML_ROCMFP8_RDNA4_NWARPS` as `1`, `2`, `4`, or
-`8` in `CMAKE_HIP_FLAGS` to force a static diagnostic geometry.
+It also selects R9700-measured batch-one Q8 geometry. Upstream `Q8_0` retains
+its constant-eight-wave RDNA4 control; a sampled shape-selective alternative
+regressed end-to-end Qwen3.6 performance. `Q8_0_ROCMFPX` uses VDR8 and eight
+waves except for wide reductions (`K >= 16384`), which use one. The custom
+policy applies only to `gfx1201`; define `GGML_Q8_0_RDNA4_NWARPS` or
+`GGML_ROCMFP8_RDNA4_NWARPS` as `1`, `2`, `4`, or `8` in `CMAKE_HIP_FLAGS` to
+force a static diagnostic geometry.
 
 ### Vega 20 / gfx906 — Linux Experimental
 

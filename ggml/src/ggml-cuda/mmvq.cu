@@ -162,7 +162,7 @@
 #endif
 
 #ifndef GGML_Q8_0_RDNA4_NWARPS
-#define GGML_Q8_0_RDNA4_NWARPS 0
+#define GGML_Q8_0_RDNA4_NWARPS 8
 #endif
 
 #ifndef GGML_ROCMFP8_RDNA4_NWARPS
