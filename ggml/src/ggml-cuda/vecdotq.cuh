@@ -336,7 +336,11 @@ static __device__ __forceinline__ float vec_dot_mxfp4_q8_1(
 #endif
 
 #ifndef GGML_ROCMFP4_FAST_Q8_1_MMVQ_VDR
+#if defined(__gfx1201__)
+#define GGML_ROCMFP4_FAST_Q8_1_MMVQ_VDR 4
+#else
 #define GGML_ROCMFP4_FAST_Q8_1_MMVQ_VDR 2
+#endif
 #endif
 
 #if GGML_ROCMFP4_FAST_Q8_1_MMVQ_VDR != 1 && \
@@ -358,7 +362,11 @@ static __device__ __forceinline__ float vec_dot_mxfp4_q8_1(
 #endif
 
 #ifndef GGML_ROCMFP8_Q8_1_MMVQ_VDR
+#if defined(__gfx1201__)
+#define GGML_ROCMFP8_Q8_1_MMVQ_VDR 8
+#else
 #define GGML_ROCMFP8_Q8_1_MMVQ_VDR 2
+#endif
 #endif
 
 #if GGML_ROCMFP3_Q8_1_MMVQ_VDR != 1 && \

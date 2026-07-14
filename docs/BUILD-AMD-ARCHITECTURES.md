@@ -5,7 +5,8 @@ backend for best performance. To build HIP support, you must compile for your
 GPU's `gfx` target.
 
 Vulkan does not need a `gfx` target at compile time and works across RDNA2+ AMD
-GPUs, but HIP performance tuning in this tree is strongest on Strix Halo.
+GPUs. HIP has dedicated tuning for Strix Halo and an R9700-specific
+single-token ROCmFP4 FAST path; other targets retain the generic defaults.
 
 ---
 
@@ -17,6 +18,7 @@ GPUs, but HIP performance tuning in this tree is strongest on Strix Halo.
 | **RDNA2** | RX 6700 XT, RX 6800 | `scripts/build-rdna2.sh` | `build-rdna2/` |
 | **RDNA3** | RX 7600, RX 7900 XTX, RX 7800 XT | `scripts/build-rdna3.sh` | `build-rdna3/` |
 | **RDNA4** | RX 9070 XT | `scripts/build-rdna4.sh` | `build-rdna4/` |
+| **RDNA4 / R9700** | Radeon AI PRO R9700 | `scripts/build-r9700.sh` | `build-r9700/` |
 | **Vega 20 / gfx906 experimental** | Radeon Instinct MI50 / MI60 | `scripts/build-gfx906.sh` | `build-gfx906/` |
 | **Windows RDNA2** | RX 6000 series on Windows | `build-hip.bat` | `build-hip/` |
 | **Vulkan only** | Any AMD GPU with Vulkan drivers | see [Vulkan-only build](#vulkan-only-no-hip-arch-needed) | `build-vulkan/` |
@@ -47,7 +49,8 @@ Then match your GPU to this table:
 | RDNA2 | RX 6700/6800/6900 | `gfx1030`–`gfx1037` | `gfx1030` | `HSA_OVERRIDE_GFX_VERSION=10.3.0` |
 | RDNA3 | RX 7600, RX 7900 XTX/XT/GRE, RX 7800 XT | `gfx1100`–`gfx1102` | `gfx1100` | `HSA_OVERRIDE_GFX_VERSION=11.0.0` |
 | RDNA3.5 | Strix Halo, Ryzen AI MAX+ | `gfx1150`, `gfx1151` | `gfx1151` | `HSA_OVERRIDE_GFX_VERSION=11.5.1` |
-| RDNA4 | RX 9070 XT/GRE | `gfx1200`, `gfx1201` | `gfx1200` | use native `gfx` when ROCm supports it |
+| RDNA4 | RX 9070 XT/GRE | `gfx1200` | `gfx1200` | use native `gfx1200` when ROCm supports it |
+| RDNA4 | Radeon AI PRO R9700 | `gfx1201` | `gfx1201` | use native `gfx1201` when ROCm supports it |
 
 **Tips**
 
@@ -72,6 +75,7 @@ You do not need separate full build scripts for each architecture.
 | `scripts/build-rdna2.sh` | `gfx1030` | RX 6000 class |
 | `scripts/build-rdna3.sh` | `gfx1100` | RX 7000 class, including RX 7600-class cards |
 | `scripts/build-rdna4.sh` | `gfx1200` | RX 9000 class; requires ROCm support for `gfx1200` device libraries |
+| `scripts/build-r9700.sh` | `gfx1201` | Radeon AI PRO R9700; enables the measured `gfx1201` ROCmFP4 FAST decode policy |
 | `scripts/build-gfx906.sh` | `gfx906` | Experimental Vega 20 / MI50 / MI60 community target |
 | `scripts/build-rocmfp4.sh` | any `gfx` | Generic — set `CMAKE_HIP_ARCHITECTURES` yourself |
 | `build-hip.bat` | `gfx1030` | Windows + ROCm 7.x |
@@ -151,6 +155,23 @@ env JOBS=16 scripts/build-rdna4.sh
 
 Requires a ROCm version with `gfx1200` device libraries. If HIP is not ready yet,
 use the [Vulkan-only path](#vulkan-only-no-hip-arch-needed).
+
+For Radeon AI PRO R9700, use its native target instead:
+
+```bash
+env JOBS=16 scripts/build-r9700.sh
+```
+
+The `gfx1201` build selects R9700-measured ROCmFP4 FAST decode geometry. It does
+not change the `gfx1200` or Strix Halo launch defaults. Validate the resulting
+binary and your model before making an end-to-end performance claim.
+
+It also selects R9700-measured batch-one Q8 geometry. Upstream `Q8_0` uses one
+wave for ordinary rows and eight for output matrices with at least 65,536 rows.
+`Q8_0_ROCMFPX` uses VDR8 and eight waves except for wide reductions
+(`K >= 16384`), which use one. These policies apply only to `gfx1201`; define
+`GGML_Q8_0_RDNA4_NWARPS` or `GGML_ROCMFP8_RDNA4_NWARPS` as `1`, `2`, `4`, or
+`8` in `CMAKE_HIP_FLAGS` to force a static diagnostic geometry.
 
 ### Vega 20 / gfx906 — Linux Experimental
 

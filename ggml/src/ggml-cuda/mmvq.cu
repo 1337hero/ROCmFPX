@@ -4,6 +4,7 @@
 #include "vecdotq.cuh"
 
 #include <cstdint>
+#include <type_traits>
 
 #ifndef GGML_ROCMFP4_RDNA35_NWARPS
 #define GGML_ROCMFP4_RDNA35_NWARPS 2
@@ -101,6 +102,90 @@
 
 #if GGML_ROCMFP4_RDNA35_RPB_WIDE_FAST != 1 && GGML_ROCMFP4_RDNA35_RPB_WIDE_FAST != 2
 #error "GGML_ROCMFP4_RDNA35_RPB_WIDE_FAST must be 1 or 2"
+#endif
+
+#ifndef GGML_ROCMFP4_RDNA4_NWARPS
+#define GGML_ROCMFP4_RDNA4_NWARPS 0
+#endif
+
+#if GGML_ROCMFP4_RDNA4_NWARPS != 0 && GGML_ROCMFP4_RDNA4_NWARPS != 1 && \
+    GGML_ROCMFP4_RDNA4_NWARPS != 2 && \
+    GGML_ROCMFP4_RDNA4_NWARPS != 4 && GGML_ROCMFP4_RDNA4_NWARPS != 8
+#error "GGML_ROCMFP4_RDNA4_NWARPS must be one of: 0 (auto), 1, 2, 4, 8"
+#endif
+
+#ifndef GGML_ROCMFP4_RDNA4_NWARPS_MAX_NCOLS
+#define GGML_ROCMFP4_RDNA4_NWARPS_MAX_NCOLS 1
+#endif
+
+#if GGML_ROCMFP4_RDNA4_NWARPS_MAX_NCOLS < 1 || GGML_ROCMFP4_RDNA4_NWARPS_MAX_NCOLS > MMVQ_MAX_BATCH_SIZE
+#error "GGML_ROCMFP4_RDNA4_NWARPS_MAX_NCOLS must be between 1 and MMVQ_MAX_BATCH_SIZE"
+#endif
+
+#ifndef GGML_ROCMFP4_FAST_RDNA4_WIDE_K_MIN
+#define GGML_ROCMFP4_FAST_RDNA4_WIDE_K_MIN 16384
+#endif
+
+#ifndef GGML_ROCMFP4_FAST_RDNA4_LARGE_ROWS_MIN
+#define GGML_ROCMFP4_FAST_RDNA4_LARGE_ROWS_MIN 65536
+#endif
+
+#ifndef GGML_ROCMFP4_FAST_RDNA4_MEDIUM_ROWS_MIN
+#define GGML_ROCMFP4_FAST_RDNA4_MEDIUM_ROWS_MIN 5120
+#endif
+
+#ifndef GGML_ROCMFP4_FAST_RDNA4_WIDE_K_NWARPS
+#define GGML_ROCMFP4_FAST_RDNA4_WIDE_K_NWARPS 7
+#endif
+
+#ifndef GGML_ROCMFP4_FAST_RDNA4_LARGE_ROWS_NWARPS
+#define GGML_ROCMFP4_FAST_RDNA4_LARGE_ROWS_NWARPS 5
+#endif
+
+#ifndef GGML_ROCMFP4_FAST_RDNA4_MEDIUM_ROWS_NWARPS
+#define GGML_ROCMFP4_FAST_RDNA4_MEDIUM_ROWS_NWARPS 8
+#endif
+
+#if GGML_ROCMFP4_FAST_RDNA4_WIDE_K_MIN < 1 || GGML_ROCMFP4_FAST_RDNA4_LARGE_ROWS_MIN < 1 || \
+    GGML_ROCMFP4_FAST_RDNA4_MEDIUM_ROWS_MIN < 1
+#error "GGML_ROCMFP4_FAST RDNA4 shape thresholds must be positive"
+#endif
+
+#if GGML_ROCMFP4_FAST_RDNA4_MEDIUM_ROWS_MIN > GGML_ROCMFP4_FAST_RDNA4_LARGE_ROWS_MIN
+#error "GGML_ROCMFP4_FAST_RDNA4_MEDIUM_ROWS_MIN must not exceed GGML_ROCMFP4_FAST_RDNA4_LARGE_ROWS_MIN"
+#endif
+
+#if GGML_ROCMFP4_FAST_RDNA4_WIDE_K_NWARPS < 1 || GGML_ROCMFP4_FAST_RDNA4_WIDE_K_NWARPS > 8 || \
+    GGML_ROCMFP4_FAST_RDNA4_LARGE_ROWS_NWARPS < 1 || GGML_ROCMFP4_FAST_RDNA4_LARGE_ROWS_NWARPS > 8 || \
+    GGML_ROCMFP4_FAST_RDNA4_MEDIUM_ROWS_NWARPS < 1 || GGML_ROCMFP4_FAST_RDNA4_MEDIUM_ROWS_NWARPS > 8
+#error "GGML_ROCMFP4_FAST RDNA4 shape wave counts must be between 1 and 8"
+#endif
+
+#ifndef GGML_Q8_0_RDNA4_NWARPS
+#define GGML_Q8_0_RDNA4_NWARPS 0
+#endif
+
+#ifndef GGML_ROCMFP8_RDNA4_NWARPS
+#define GGML_ROCMFP8_RDNA4_NWARPS 0
+#endif
+
+#if (GGML_Q8_0_RDNA4_NWARPS != 0 && GGML_Q8_0_RDNA4_NWARPS != 1 && GGML_Q8_0_RDNA4_NWARPS != 2 && \
+     GGML_Q8_0_RDNA4_NWARPS != 4 && GGML_Q8_0_RDNA4_NWARPS != 8) || \
+    (GGML_ROCMFP8_RDNA4_NWARPS != 0 && GGML_ROCMFP8_RDNA4_NWARPS != 1 && GGML_ROCMFP8_RDNA4_NWARPS != 2 && \
+     GGML_ROCMFP8_RDNA4_NWARPS != 4 && GGML_ROCMFP8_RDNA4_NWARPS != 8)
+#error "RDNA4 Q8 wave counts must be one of: 0 (auto), 1, 2, 4, 8"
+#endif
+
+#ifndef GGML_Q8_0_R9700_LARGE_ROWS_MIN
+#define GGML_Q8_0_R9700_LARGE_ROWS_MIN 65536
+#endif
+
+#ifndef GGML_ROCMFP8_R9700_WIDE_K_MIN
+#define GGML_ROCMFP8_R9700_WIDE_K_MIN 16384
+#endif
+
+#if GGML_Q8_0_R9700_LARGE_ROWS_MIN < 1 || GGML_ROCMFP8_R9700_WIDE_K_MIN < 1
+#error "R9700 Q8 shape thresholds must be positive"
 #endif
 
 typedef float (*vec_dot_q_cuda_t)(const void * __restrict__ vbq, const block_q8_1 * __restrict__ bq8_1, const int & kbx, const int & iqs);
@@ -526,16 +611,31 @@ static constexpr __host__ __device__ int calc_nwarps(ggml_type type, int ncols_d
         }
     }
     if (table_id == MMVQ_PARAMETERS_RDNA4) {
+        if (ncols_dst <= GGML_ROCMFP4_RDNA4_NWARPS_MAX_NCOLS) {
+            switch (type) {
+                case GGML_TYPE_Q4_0_ROCMFP4:
+                case GGML_TYPE_Q4_0_ROCMFP4_FAST:
+                    return GGML_ROCMFP4_RDNA4_NWARPS == 0 ? 1 : GGML_ROCMFP4_RDNA4_NWARPS;
+                default:
+                    break;
+            }
+        }
+
         // nwarps=8 benefits types with simple vec_dot on RDNA4 (ncols_dst=1).
         // Types with complex vec_dot (Q3_K, IQ2_*, IQ3_*) regress due to register
         // pressure and lookup table contention at higher thread counts.
         if (ncols_dst == 1) {
+            if (type == GGML_TYPE_Q8_0) {
+                return GGML_Q8_0_RDNA4_NWARPS == 0 ? 8 : GGML_Q8_0_RDNA4_NWARPS;
+            }
+            if (type == GGML_TYPE_Q8_0_ROCMFPX) {
+                return GGML_ROCMFP8_RDNA4_NWARPS == 0 ? 1 : GGML_ROCMFP8_RDNA4_NWARPS;
+            }
             switch (type) {
                 case GGML_TYPE_Q4_0:
                 case GGML_TYPE_Q4_1:
                 case GGML_TYPE_Q5_0:
                 case GGML_TYPE_Q5_1:
-                case GGML_TYPE_Q8_0:
                 case GGML_TYPE_Q2_K:
                 case GGML_TYPE_Q4_K:
                 case GGML_TYPE_Q5_K:
@@ -645,8 +745,11 @@ static constexpr int calc_moe_mmvq_rows_per_block() {
     return 2;
 }
 
-template <ggml_type type, int ncols_dst, bool has_fusion, bool small_k = false>
-__launch_bounds__(calc_nwarps(type, ncols_dst, get_device_table_id())*ggml_cuda_get_physical_warp_size(), 1)
+template <ggml_type type, int ncols_dst, bool has_fusion, bool small_k = false, int nwarps_override = 0>
+__launch_bounds__(
+    (nwarps_override == 0 ? calc_nwarps(type, ncols_dst, get_device_table_id()) : nwarps_override) *
+        ggml_cuda_get_physical_warp_size(),
+    1)
 static __global__ void mul_mat_vec_q(
         const void * __restrict__ vx, const void * __restrict__ vy, const int32_t * __restrict__ ids, const ggml_cuda_mm_fusion_args_device fusion, float * __restrict__ dst,
         const uint32_t ncols_x, const uint3 nchannels_y, const uint32_t stride_row_x, const uint32_t stride_col_y,
@@ -659,7 +762,7 @@ static __global__ void mul_mat_vec_q(
     constexpr int qi  = ggml_cuda_type_traits<type>::qi;
     constexpr int vdr = get_vdr_mmvq(type);
     constexpr mmvq_parameter_table_id table_id = get_device_table_id();
-    constexpr int nwarps = calc_nwarps(type, ncols_dst, table_id);
+    constexpr int nwarps = nwarps_override == 0 ? calc_nwarps(type, ncols_dst, table_id) : nwarps_override;
     constexpr int rows_per_cuda_block = calc_rows_per_block(type, ncols_dst, table_id, small_k, nwarps);
     constexpr int warp_size = ggml_cuda_get_physical_warp_size();
 
@@ -921,11 +1024,11 @@ static __global__ void mul_mat_vec_q_moe(
     }
 }
 
-template<ggml_type type>
+template<ggml_type type, int nwarps_override = 0>
 static std::pair<dim3, dim3> calc_launch_params(
         const int ncols_dst, const int nrows_x, const int nchannels_dst, const int nsamples_or_ntokens,
         const int warp_size, const mmvq_parameter_table_id table_id, const bool small_k = false) {
-    const int nwarps = calc_nwarps(type, ncols_dst, table_id);
+    const int nwarps = nwarps_override == 0 ? calc_nwarps(type, ncols_dst, table_id) : nwarps_override;
     const int rpb = calc_rows_per_block(type, ncols_dst, table_id, small_k, nwarps);
     const int64_t nblocks = (nrows_x + rpb - 1) / rpb;
     const dim3 block_nums(nblocks, nchannels_dst, nsamples_or_ntokens);
@@ -933,7 +1036,7 @@ static std::pair<dim3, dim3> calc_launch_params(
     return {block_nums, block_dims};
 }
 
-template<ggml_type type, int c_ncols_dst, bool small_k = false>
+template<ggml_type type, int c_ncols_dst, bool small_k = false, int nwarps_override = 0>
 static void mul_mat_vec_q_switch_fusion(
         const void * vx, const void * vy, const int32_t * ids, const ggml_cuda_mm_fusion_args_device fusion, float * dst,
         const uint32_t ncols_x, const uint3 nchannels_y, const uint32_t stride_row_x, const uint32_t stride_col_y,
@@ -946,7 +1049,7 @@ static void mul_mat_vec_q_switch_fusion(
     const bool has_fusion = fusion.gate != nullptr || fusion.x_bias != nullptr || fusion.gate_bias != nullptr;
     if constexpr (c_ncols_dst == 1) {
         if (has_fusion) {
-            mul_mat_vec_q<type, c_ncols_dst, true, small_k><<<block_nums, block_dims, nbytes_shared, stream>>>
+            mul_mat_vec_q<type, c_ncols_dst, true, small_k, nwarps_override><<<block_nums, block_dims, nbytes_shared, stream>>>
                 (vx, vy, ids, fusion, dst, ncols_x, nchannels_y, stride_row_x, stride_col_y, stride_col_dst,
                  channel_ratio, stride_channel_x, stride_channel_y, stride_channel_dst,
                  sample_ratio, stride_sample_x, stride_sample_y, stride_sample_dst, ids_stride);
@@ -956,7 +1059,7 @@ static void mul_mat_vec_q_switch_fusion(
 
     GGML_ASSERT(!has_fusion && "fusion only supported for ncols_dst=1");
 
-    mul_mat_vec_q<type, c_ncols_dst, false, small_k><<<block_nums, block_dims, nbytes_shared, stream>>>
+    mul_mat_vec_q<type, c_ncols_dst, false, small_k, nwarps_override><<<block_nums, block_dims, nbytes_shared, stream>>>
         (vx, vy, ids, fusion, dst, ncols_x, nchannels_y, stride_row_x, stride_col_y, stride_col_dst,
         channel_ratio, stride_channel_x, stride_channel_y, stride_channel_dst,
         sample_ratio, stride_sample_x, stride_sample_y, stride_sample_dst, ids_stride);
@@ -1065,6 +1168,60 @@ static void mul_mat_vec_q_switch_ncols_dst(
             constexpr int c_ncols_dst = 1;
 
             bool use_small_k = should_use_small_k(c_ncols_dst);
+
+#if GGML_Q8_0_RDNA4_NWARPS == 0 || GGML_ROCMFP8_RDNA4_NWARPS == 0 || GGML_ROCMFP4_RDNA4_NWARPS == 0
+            // These shape policies are calibrated on Radeon AI PRO R9700 (gfx1201).
+            // Other RDNA4 parts retain their pre-existing static launch geometry.
+            if (table_id == MMVQ_PARAMETERS_RDNA4 && cc == GGML_CUDA_CC_RDNA4 + 0x1) {
+                const auto launch_with_nwarps = [&](auto nwarps_constant) {
+                    constexpr int nwarps = decltype(nwarps_constant)::value;
+                    std::pair<dim3, dim3> dims = calc_launch_params<type, nwarps>(
+                        c_ncols_dst, nrows_x, nchannels_dst, nsamples_dst, warp_size, table_id);
+                    mul_mat_vec_q_switch_fusion<type, c_ncols_dst, false, nwarps>(
+                        vx, vy, ids, fusion, dst, ncols_x, nchannels_y_fd, stride_row_x, stride_col_y,
+                        stride_col_dst, channel_ratio_fd, stride_channel_x, stride_channel_y,
+                        stride_channel_dst, sample_ratio_fd, stride_sample_x, stride_sample_y,
+                        stride_sample_dst, dims.first, dims.second, 0, ids_stride, stream);
+                };
+
+#if GGML_Q8_0_RDNA4_NWARPS == 0
+                if constexpr (type == GGML_TYPE_Q8_0) {
+                    if (nrows_x >= GGML_Q8_0_R9700_LARGE_ROWS_MIN) {
+                        launch_with_nwarps(std::integral_constant<int, 8>{});
+                    } else {
+                        launch_with_nwarps(std::integral_constant<int, 1>{});
+                    }
+                    return;
+                }
+#endif
+
+#if GGML_ROCMFP8_RDNA4_NWARPS == 0
+                if constexpr (type == GGML_TYPE_Q8_0_ROCMFPX) {
+                    if (ncols_x >= GGML_ROCMFP8_R9700_WIDE_K_MIN) {
+                        launch_with_nwarps(std::integral_constant<int, 1>{});
+                    } else {
+                        launch_with_nwarps(std::integral_constant<int, 8>{});
+                    }
+                    return;
+                }
+#endif
+
+#if GGML_ROCMFP4_RDNA4_NWARPS == 0
+                if constexpr (type == GGML_TYPE_Q4_0_ROCMFP4_FAST) {
+                    if (ncols_x >= GGML_ROCMFP4_FAST_RDNA4_WIDE_K_MIN) {
+                        launch_with_nwarps(std::integral_constant<int, GGML_ROCMFP4_FAST_RDNA4_WIDE_K_NWARPS>{});
+                    } else if (nrows_x >= GGML_ROCMFP4_FAST_RDNA4_LARGE_ROWS_MIN) {
+                        launch_with_nwarps(std::integral_constant<int, GGML_ROCMFP4_FAST_RDNA4_LARGE_ROWS_NWARPS>{});
+                    } else if (nrows_x >= GGML_ROCMFP4_FAST_RDNA4_MEDIUM_ROWS_MIN) {
+                        launch_with_nwarps(std::integral_constant<int, GGML_ROCMFP4_FAST_RDNA4_MEDIUM_ROWS_NWARPS>{});
+                    } else {
+                        launch_with_nwarps(std::integral_constant<int, 1>{});
+                    }
+                    return;
+                }
+#endif
+            }
+#endif
 
             if (use_small_k) {
                 std::pair<dim3, dim3> dims = calc_launch_params<type>(c_ncols_dst, nrows_x, nchannels_dst,
